@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carte de visite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --band:#14213D; --accent:#F2A541; --bg:#EEF1F6; --card:#FFFFFF;
+  --text:#1C2433; --muted:#5B6577; --line:#DDE2EA;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--band:#0E1830;--bg:#0B1220;--card:#162038;--text:#E8ECF3;--muted:#9AA4B5;--line:#26324D;color-scheme:dark}
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Readex Pro",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100%}
+.band{background:var(--band);height:170px;position:relative;overflow:hidden}
+.band span{position:absolute;left:50%;top:100%;border:2px solid var(--accent);border-radius:50%;transform:translate(-50%,-50%);opacity:.18}
+.band span:nth-child(1){width:260px;height:260px}
+.band span:nth-child(2){width:400px;height:400px;opacity:.1}
+.band span:nth-child(3){width:560px;height:560px;opacity:.05}
+main{max-width:440px;margin:-80px auto 0;padding:0 18px 40px;position:relative;text-align:center}
+.photo{width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid var(--card);background:var(--line);display:block;margin:0 auto}
+h1{font-size:1.6rem;font-weight:700;margin-top:14px}
+.role{color:var(--muted);margin-top:4px}
+.bio{line-height:1.8;margin:16px auto 0;max-width:34ch}
+.save{display:block;width:100%;margin-top:22px;padding:15px;border:0;border-radius:14px;background:var(--accent);color:#14213D;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.links{margin-top:18px;background:var(--card);border-radius:18px;overflow:hidden;text-align:start}
+.links a{display:flex;align-items:center;gap:14px;padding:15px 18px;color:var(--text);text-decoration:none;border-top:1px solid var(--line)}
+.links a:first-child{border-top:0}
+.links b{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--bg);font-size:1.1rem}
+.links small{display:block;color:var(--muted);direction:ltr;text-align:left}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="band"><span></span><span></span><span></span></div>
+<main>
+  <img class="photo" id="photo" alt="">
+  <h1 id="name"></h1>
+  <p class="role" id="role"></p>
+  <p class="bio" id="bio"></p>
+  <button class="save" id="save">Enregistrer le contact</button>
+  <nav class="links" id="links"></nav>
+</main>
+<script>
+/* ===== Modifiez uniquement les infos du client ici ===== */
+const P = {
+  name: "Karim Benali",
+  role: "Architecte, Atelier Benali",
+  bio: "Je conçois des logements et des bureaux pratiques. Contactez-moi pour votre projet.",
+  photo: "", // lien de la photo, ex. : "karim.jpg"
+  phone: "+213555000000",
+  whatsapp: "213555000000",
+  email: "karim@example.com",
+  website: "https://example.com",
+  instagram: "karim.arch",
+  facebook: "karim.arch",
+  linkedin: "karim-benali"
+};
+/* ====================================== */
+const $ = id => document.getElementById(id);
+document.title = P.name;
+$("name").textContent = P.name;
+$("role").textContent = P.role;
+$("bio").textContent = P.bio;
+$("photo").alt = P.name;
+$("photo").src = P.photo || "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#DDE2EA"/><text x="50" y="62" font-size="40" text-anchor="middle" fill="#5B6577" font-family="Arial">${P.name.trim()[0]}</text></svg>`);
+const items = [
+  [P.phone, "📞", "Appeler", P.phone, "tel:" + P.phone],
+  [P.whatsapp, "💬", "WhatsApp", "+" + P.whatsapp, "https://wa.me/" + P.whatsapp],
+  [P.email, "✉️", "E-mail", P.email, "mailto:" + P.email],
+  [P.website, "🌐", "Site web", P.website.replace(/^https?:\/\//,""), P.website],
+  [P.instagram, "📷", "Instagram", "@" + P.instagram, "https://instagram.com/" + P.instagram],
+  [P.facebook, "👍", "Facebook", P.facebook, "https://facebook.com/" + P.facebook],
+  [P.linkedin, "💼", "LinkedIn", P.linkedin, "https://linkedin.com/in/" + P.linkedin]
+];
+$("links").innerHTML = items.filter(i => i[0]).map(([, ic, label, sub, href]) =>
+  `<a href="${href}" target="_blank" rel="noopener"><b>${ic}</b><span>${label}<small>${sub}</small></span></a>`).join("");
+$("save").onclick = () => {
+  const v = ["BEGIN:VCARD","VERSION:3.0","FN:" + P.name,"TITLE:" + P.role,
+    P.phone && "TEL;TYPE=CELL:" + P.phone, P.email && "EMAIL:" + P.email,
+    P.website && "URL:" + P.website, "END:VCARD"].filter(Boolean).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([v], {type:"text/vcard"}));
+  a.download = P.name + ".vcf";
+  a.click();
+};
+</script>
+</body>
+</html>
